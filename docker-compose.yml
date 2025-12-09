@@ -1,0 +1,29 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: orders_db
+    ports:
+      - '5433:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/orders_db
+      - JWT_SECRET=dev-secret-change-me
+
+    ports:
+      - '3000:3000'
+    depends_on:
+      - db
+    command: npm start
+
+volumes:
+  db-data:
